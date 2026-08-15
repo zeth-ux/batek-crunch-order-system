@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #161316;
+    color: #f2eef6;
+    margin: 0;
+    padding: 16px;
+  }
+  h1 {
+    text-align: center;
+    color: #c68bf5;
+    letter-spacing: 2px;
+    margin-bottom: 0;
+  }
+  .tagline {
+    text-align: center;
+    color: #a08bb0;
+    font-size: 13px;
+    margin-top: 4px;
+    margin-bottom: 20px;
+  }
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .product-card {
+    background: #241f26;
+    border: 1px solid #3a3140;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .product-card .type { font-size: 11px; color: #c68bf5; text-transform: uppercase; letter-spacing: 1px; }
+  .product-card .size { font-weight: bold; margin: 4px 0; }
+  .product-card .price { color: #e0c3f7; margin-bottom: 8px; }
+  .product-img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    background: #1e1a20;
+  }
+  .product-card button {
+    background: #a855f7;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    width: 100%;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .product-card button:hover { background: #9333ea; }
+
+  .section-title {
+    color: #e0c3f7;
+    border-bottom: 1px solid #3a3140;
+    padding-bottom: 6px;
+    margin-top: 30px;
+  }
+  .cart-item {
+    background: #241f26;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .cart-item .remove {
+    color: #f87171;
+    cursor: pointer;
+    margin-left: 10px;
+    font-weight: bold;
+  }
+  .cart-total {
+    text-align: right;
+    font-size: 18px;
+    color: #c68bf5;
+    margin-top: 10px;
+  }
+  input, select {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    border: 1px solid #3a3140;
+    background: #1e1a20;
+    color: #f2eef6;
+  }
+  label { font-size: 13px; color: #c8b9d4; }
+  #submitBtn {
+    width: 100%;
+    padding: 14px;
+    background: #a855f7;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  #submitBtn:hover { background: #9333ea; }
+  .modal-bg {
+    display: none;
+    position: fixed; top:0; left:0; right:0; bottom:0;
+    background: rgba(0,0,0,0.7);
+    align-items: center; justify-content: center;
+    z-index: 10;
+  }
+  .modal {
+    background: #241f26;
+    padding: 20px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 340px;
+  }
+  .modal h3 { margin-top: 0; color: #e0c3f7; }
+  .flavor-option { display: flex; align-items: center; margin-bottom: 6px; font-size: 14px; }
+  .flavor-option input { width: auto; margin-right: 8px; margin-bottom: 0; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .modal-actions button { flex: 1; padding: 10px; border-radius: 6px; border: none; cursor: pointer; }
+  .confirmBtn { background: #a855f7; color: white; }
+  .cancelBtn { background: #3a3140; color: #f2eef6; }
+  #fulfillmentFields.hidden { display: none; }
+  .empty-cart { color: #a08bb0; font-size: 13px; text-align: center; padding: 10px; }
+</style>
+</head>
+<body>
+
+<h1>BATEK CRUNCH</h1>
+<div class="tagline">Premium Crunch in Every Bite</div>
+
+<div class="section-title">Menu</div>
+<div class="product-grid" id="productGrid"></div>
+
+<div class="section-title">Your Order</div>
+<div id="cartList"><div class="empty-cart">No items yet — tap Add above</div></div>
+<div class="cart-total" id="cartTotal"></div>
+
+<div class="section-title">Your Details</div>
+<label>Name</label>
+<input id="custName" type="text" placeholder="Your full name">
+<label>Phone Number (for WhatsApp payment proof)</label>
+<input id="custPhone" type="tel" placeholder="e.g. 0123456789">
+<label>Fulfillment</label>
+<select id="fulfillment">
+  <option value="Pickup">Pickup 🚗</option>
+  <option value="Lalamove (paid by customer)">Lalamove (paid by customer) 🛵</option>
+  <option value="Postage - JNT (paid by customer)">Postage - JNT (paid by customer) 📫</option>
+</select>
+<label>Address (for Lalamove / Postage)</label>
+<input id="custAddress" type="text" placeholder="Full address, leave blank if Pickup">
+<label>Requested Date</label>
+<input id="custDate" type="date">
+
+<button id="submitBtn" onclick="submitOrder()">Submit Order</button>
+
+<div class="modal-bg" id="confirmBg">
+  <div class="modal">
+    <h3>Order Placed! 🎉</h3>
+    <p id="confirmText" style="font-size:14px;color:#c8b9d4;"></p>
+    <a id="whatsappLink" href="#" target="_blank" style="display:block;text-align:center;background:#25D366;color:white;padding:12px;border-radius:8px;text-decoration:none;font-weight:bold;margin-top:12px;">
+      Send Payment Proof on WhatsApp
+    </a>
+  </div>
+</div>
+
+<!-- Flavor picker modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">Choose flavour(s)</h3>
+    <div id="flavorOptions"></div>
+    <div class="modal-actions">
+      <button class="cancelBtn" onclick="closeModal()">Cancel</button>
+      <button class="confirmBtn" onclick="confirmAdd()">Add to Order</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const FLAVORS = ['Chocolate Almond', 'Milky Horlick', 'Golden Caramel', 'Royale Tiramisu'];
+
+  const PRODUCTS = [
+    { id: 'mini',         type: 'Single',  size: 'Mini',   price: 16, flavorCount: 1, image: 'https://drive.google.com/thumbnail?id=1oJ-70njuKskiKix7pPHQgrCoHSfan-z3&sz=w400' },
+    { id: 'large',        type: 'Single',  size: 'Large',  price: 60, flavorCount: 1, image: 'https://drive.google.com/thumbnail?id=1_8vT2gfHock-iL64IV_eFQ2J2J3IWroR&sz=w400' },
+    { id: 'duo-medium',   type: 'Duo',     size: 'Medium', price: 32, flavorCount: 2, image: 'https://drive.google.com/thumbnail?id=1KAFEnIlBKqJhlIxCOeHVBWZZjv1CmvrY&sz=w400' },
+    { id: 'duo-large',    type: 'Duo',     size: 'Large',  price: 62, flavorCount: 2, image: 'https://drive.google.com/thumbnail?id=1CJ9EGV4TIcHJZXAbXK9jeUFrMBxtwn_e&sz=w400' },
+    { id: 'trio-medium',  type: 'Trio',    size: 'Medium', price: 33, flavorCount: 3, image: 'https://drive.google.com/thumbnail?id=17U66PCYa8iOJuautQ5u9Uo1l34XhPOS1&sz=w400' },
+    { id: 'trio-large',   type: 'Trio',    size: 'Large',  price: 63, flavorCount: 3, image: 'https://drive.google.com/thumbnail?id=181i_YknLNi_94KS7sHHPpMd-XQeSjGYu&sz=w400' },
+    { id: 'quartet-large',type: 'Quartet', size: 'Large',  price: 65, flavorCount: 4, image: 'https://drive.google.com/thumbnail?id=1B930XH0N4qWntjhJmd4KSA3zxAs6H-Gk&sz=w400' }
+  ];
+
+  let cart = [];
+  let pendingProduct = null;
+
+  function renderProducts() {
+    const grid = document.getElementById('productGrid');
+    grid.innerHTML = PRODUCTS.map(p => `
+      <div class="product-card">
+        <img src="${p.image}" alt="${p.type} ${p.size}" class="product-img" onerror="this.style.display='none'">
+        <div class="type">${p.type}</div>
+        <div class="size">${p.size}</div>
+        <div class="price">RM${p.price}</div>
+        <button onclick="openModal('${p.id}')">Add</button>
+      </div>
+    `).join('');
+  }
+
+  function openModal(productId) {
+    pendingProduct = PRODUCTS.find(p => p.id === productId);
+    document.getElementById('modalTitle').textContent =
+      pendingProduct.flavorCount === 4
+        ? 'Quartet includes all 4 flavours'
+        : `Choose ${pendingProduct.flavorCount} flavour(s)`;
+
+    const optionsDiv = document.getElementById('flavorOptions');
+    if (pendingProduct.flavorCount === 4) {
+      optionsDiv.innerHTML = `<div style="font-size:13px;color:#c8b9d4;">${FLAVORS.join(', ')}</div>`;
+    } else if (pendingProduct.flavorCount === 1) {
+      optionsDiv.innerHTML = FLAVORS.map(f => `
+        <div class="flavor-option">
+          <input type="radio" name="flavorPick" value="${f}"> <label>${f}</label>
+        </div>`).join('');
+    } else {
+      optionsDiv.innerHTML = FLAVORS.map(f => `
+        <div class="flavor-option">
+          <input type="checkbox" class="flavorCheck" value="${f}" onchange="limitChecks(${pendingProduct.flavorCount})">
+          <label>${f}</label>
+        </div>`).join('');
+    }
+    document.getElementById('modalBg').style.display = 'flex';
+  }
+
+  function limitChecks(max) {
+    const checked = document.querySelectorAll('.flavorCheck:checked');
+    if (checked.length > max) {
+      checked[checked.length - 1].checked = false;
+      alert('You can only pick ' + max + ' flavours for this box.');
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('modalBg').style.display = 'none';
+    pendingProduct = null;
+  }
+
+  function confirmAdd() {
+    let flavors = [];
+    if (pendingProduct.flavorCount === 4) {
+      flavors = FLAVORS.slice();
+    } else if (pendingProduct.flavorCount === 1) {
+      const picked = document.querySelector('input[name="flavorPick"]:checked');
+      if (!picked) { alert('Please choose a flavour.'); return; }
+      flavors = [picked.value];
+    } else {
+      flavors = Array.from(document.querySelectorAll('.flavorCheck:checked')).map(c => c.value);
+      if (flavors.length !== pendingProduct.flavorCount) {
+        alert('Please choose exactly ' + pendingProduct.flavorCount + ' flavours.');
+        return;
+      }
+    }
+
+    cart.push({
+      label: pendingProduct.type + ' ' + pendingProduct.size,
+      price: pendingProduct.price,
+      flavors: flavors,
+      qty: 1
+    });
+    closeModal();
+    renderCart();
+  }
+
+  function renderCart() {
+    const list = document.getElementById('cartList');
+    if (cart.length === 0) {
+      list.innerHTML = '<div class="empty-cart">No items yet — tap Add above</div>';
+      document.getElementById('cartTotal').textContent = '';
+      return;
+    }
+    list.innerHTML = cart.map((item, i) => `
+      <div class="cart-item">
+        <span>${item.qty}x ${item.label} [${item.flavors.join(' + ')}] — RM${item.price * item.qty}</span>
+        <span class="remove" onclick="removeItem(${i})">✕</span>
+      </div>
+    `).join('');
+    const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    document.getElementById('cartTotal').textContent = 'Total: RM' + total;
+  }
+
+  function removeItem(index) {
+    cart.splice(index, 1);
+    renderCart();
+  }
+
+  function submitOrder() {
+    if (cart.length === 0) { alert('Your cart is empty.'); return; }
+    const name = document.getElementById('custName').value.trim();
+    const phone = document.getElementById('custPhone').value.trim();
+    const fulfillment = document.getElementById('fulfillment').value;
+    const address = document.getElementById('custAddress').value.trim();
+    const date = document.getElementById('custDate').value;
+
+    if (!name || !phone) { alert('Please fill in your name and phone number.'); return; }
+
+    document.getElementById('submitBtn').textContent = 'Submitting...';
+    document.getElementById('submitBtn').disabled = true;
+
+    google.script.run
+      .withSuccessHandler(onSubmitSuccess)
+      .withFailureHandler(onSubmitError)
+      .submitOrder({ name, phone, fulfillment, address, date, items: cart });
+  }
+
+  function onSubmitSuccess(result) {
+    const whatsappUrl = 'https://wa.me/60103074929?text=' +
+      encodeURIComponent('Order ' + result.orderId + ' - payment proof attached');
+
+    document.getElementById('confirmText').textContent =
+      'Order ID: ' + result.orderId + ' — Total: RM' + result.total +
+      '. Tap below to send your payment proof.';
+    document.getElementById('whatsappLink').href = whatsappUrl;
+    document.getElementById('confirmBg').style.display = 'flex';
+
+    // Reset the form for a fresh order if they come back
+    cart = [];
+    renderCart();
+    document.getElementById('submitBtn').textContent = 'Submit Order';
+    document.getElementById('submitBtn').disabled = false;
+  }
+
+  function onSubmitError(error) {
+    alert('Something went wrong: ' + error.message + '. Please try again.');
+    document.getElementById('submitBtn').textContent = 'Submit Order';
+    document.getElementById('submitBtn').disabled = false;
+  }
+
+  renderProducts();
+</script>
+</body>
+</html>
